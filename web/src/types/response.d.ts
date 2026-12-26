@@ -1,5 +1,9 @@
-export interface ResponseData {
-  status: number;
+export interface ApiResponse<T = unknown> {
+  success: boolean;
+  code: string;
   message: string;
-  data: any;
+  data: T;
+  timestamp: string;
 }
+
+export type ResponseData<T = unknown> = ApiResponse<T>;

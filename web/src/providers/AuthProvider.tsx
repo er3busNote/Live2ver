@@ -30,6 +30,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setTokens(nextTokens);
     },
     logout() {
+      const refreshToken = tokens?.refreshToken;
+      if (refreshToken) {
+        void AuthService.logout(refreshToken).catch(() => undefined);
+      }
       localStorage.removeItem(STORAGE_KEY);
       setTokens(null);
     },

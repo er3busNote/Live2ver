@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:live2ver;MODE=MariaDB;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=true;NON_KEYWORDS=USER,VALUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+
+app:
+  redis:
+    enabled: false
+  rabbitmq:
+    enabled: false
+  outbox:
+    enabled: false
+  livekit:
+    ingress-mock: true
+    api-key: test-livekit-key
+    api-secret: test-livekit-secret-must-be-at-least-32-chars
+  payment:
+    webhook-secret: test-payment-webhook-secret
+
+security:
+  jwt:
+    secret: test-jwt-secret-key-must-be-at-least-32-bytes-long!

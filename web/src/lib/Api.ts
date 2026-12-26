@@ -1,8 +1,10 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import type { ApiResponse } from "@/types/response";
+import type { TokenData } from "@/types/auth";
 
 class Api {
   private instance: AxiosInstance;
-  private baseURL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+  private baseURL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:9080";
 
   constructor() {
     this.instance = axios.create({
@@ -11,17 +13,15 @@ class Api {
       headers: { "Content-Type": "application/json" },
     });
 
-    // 요청 인터셉터
     this.instance.interceptors.request.use(async (config) => {
       const value = localStorage.getItem("live2ver.tokens");
       if (value) {
-        const tokens = JSON.parse(value) as { accessToken?: string };
+        const tokens = JSON.parse(value) as Partial<TokenData>;
         if (tokens.accessToken) config.headers.Authorization = `Bearer ${tokens.accessToken}`;
       }
       return config;
     });
 
-    // 응답 인터셉터
     this.instance.interceptors.response.use(
       (response: AxiosResponse) => response,
       async (error: { response?: { status?: number }; config?: InternalAxiosRequestConfig & { _retry?: boolean } }) => {
@@ -31,9 +31,9 @@ class Api {
           const value = localStorage.getItem("live2ver.tokens");
           if (value) {
             try {
-              const tokens = JSON.parse(value) as { accessToken: string; refreshToken: string };
-              const { data } = await axios.post<{ data: { accessToken: string; refreshToken: string } }>(
-                `${this.baseURL}/auth/refresh`,
+              const tokens = JSON.parse(value) as TokenData;
+              const { data } = await axios.post<ApiResponse<TokenData>>(
+                `${this.baseURL}/api/v1/auth/refresh`,
                 { refreshToken: tokens.refreshToken },
               );
               localStorage.setItem("live2ver.tokens", JSON.stringify(data.data));
@@ -56,11 +56,15 @@ class Api {
     return this.instance.get<T>(url, config);
   }
 
-  post<T>(url: string, data?: any, config?: AxiosRequestConfig) {
+  post<T>(url: string, data?: unknown, config?: AxiosRequestConfig) {
     return this.instance.post<T>(url, data, config);
   }
 
-  put<T>(url: string, data?: any, config?: AxiosRequestConfig) {
+  patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig) {
+    return this.instance.patch<T>(url, data, config);
+  }
+
+  put<T>(url: string, data?: unknown, config?: AxiosRequestConfig) {
     return this.instance.put<T>(url, data, config);
   }
 
